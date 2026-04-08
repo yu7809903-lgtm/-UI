@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>崩坏3全景对话编辑器</title>
+    <title>崩坏3全景对话编辑器 V2.0</title>
     <style>
-        /* ========== 基础页面设置 ========== */
+        /* 基础页面设置 */
         body {
-            background-color: #1a1a1a; /* 页面本身的深灰底色 */
+            background-color: #1a1a1a;
             color: #fff;
             font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
             display: flex;
@@ -17,55 +17,59 @@
             min-height: 100vh;
             margin: 0;
             padding: 20px;
+            box-sizing: border-box;
         }
 
-        /* ========== 主编辑器区域 (`html2canvas` 截图对象) ========== */
+        /* 主编辑器区域 */
         #editor-canvas {
             position: relative;
-            width: 1000px; /* 定义一个固定的截图区域宽度 */
-            height: 600px; /* 定义固定的截图区域高度，建议与原图比例匹配 */
-            border: 4px solid #000;
-            overflow: hidden; /* 保证对话框不超出边界 */
-            background-color: #333; /* 图片上传前的占位颜色 */
+            width: 1000px;
+            height: 600px;
+            border: 2px solid #555;
+            overflow: hidden;
+            background-color: #2c2c2c;
             display: flex;
             justify-content: center;
             align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        /* ========== 背景图层 ========== */
-        #background-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover; /* 保证图片铺满且不拉伸 */
+        /* 修复方案：使用 DIV 背景图替代 IMG 标签，解决 html2canvas 渲染和错位问题 */
+        #background-layer {
             position: absolute;
             top: 0;
             left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             z-index: 1;
         }
 
-        /* 上传提示文字 */
         .upload-hint {
             position: absolute;
             z-index: 2;
             color: rgba(255,255,255,0.6);
             font-size: 16px;
             pointer-events: none;
+            letter-spacing: 2px;
         }
 
-        /* ========== 叠加的对话框 (可自由修改、拖拽) ========== */
+        /* 叠加的对话框 */
         .honkai-dialogue-overlay {
             position: absolute;
-            left: 5%; /* 默认左侧对齐 */
-            bottom: 5%; /* 默认底部对齐 */
-            width: 90%; /* 占据大部分宽度 */
+            left: 5%;
+            bottom: 5%;
+            width: 90%;
             height: 160px;
-            z-index: 10; /* 保证在最上层 */
+            z-index: 10;
             display: flex;
             align-items: flex-end;
-            filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.3)); 
+            filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.4)); 
         }
 
-        /* ========== 角色名牌 (可视化输入) ========== */
+        /* 角色名牌 */
         .name-tag-input {
             position: absolute;
             top: -18px;
@@ -76,13 +80,10 @@
             font-weight: bold;
             color: #ffffff;
             z-index: 15;
-            /* 名字底板的倾斜与切角设计 */
             clip-path: polygon(0 0, 100% 0, calc(100% - 15px) 100%, 0 100%);
             letter-spacing: 1px;
             text-shadow: 0 0 4px rgba(255,255,255,0.8);
             box-shadow: inset 0 0 5px rgba(255,255,255,0.5);
-            
-            /* 可编辑输入框样式 */
             border: none;
             outline: none;
             cursor: pointer;
@@ -90,31 +91,31 @@
             text-align: center;
         }
 
-        /* ========== 边框层 (实现切角发光边框) ========== */
+        /* 发光边框 */
         .border-layer {
             width: 100%;
             height: 100%;
-            background: #00e5ff; /* 荧光青色边框 */
+            background: #00e5ff;
             clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px));
             padding: 2px;
             box-sizing: border-box;
         }
 
-        /* ========== 内容层 (深色半透明玻璃底) ========== */
+        /* 磨砂玻璃底板 */
         .content-layer {
             width: 100%;
             height: 100%;
-            background: rgba(26, 30, 41, 0.85); /* 崩三经典深蓝灰底色 */
-            backdrop-filter: blur(4px); /* 毛玻璃模糊效果 */
+            background: rgba(26, 30, 41, 0.85);
+            backdrop-filter: blur(4px);
             clip-path: polygon(0 0, calc(100% - 29px) 0, 100% 29px, 100% 100%, 29px 100%, 0 calc(100% - 29px));
             position: relative;
-            padding: 40px 60px 40px 40px; /* 给右下装饰腾空间 */
+            padding: 40px 60px 40px 40px;
             box-sizing: border-box;
             display: flex;
             align-items: center;
         }
 
-        /* ========== 文本样式 (可视化输入 textarea) ========== */
+        /* 文本域 */
         .dialogue-text-input {
             width: 100%;
             height: 100%;
@@ -123,23 +124,22 @@
             letter-spacing: 1px;
             color: #eaeaea;
             text-shadow: 0 0 2px rgba(255,255,255,0.2);
-            
-            /* 可编辑文本区域样式 */
             background: transparent;
             border: none;
             outline: none;
-            resize: none; /* 禁用手动调整大小 */
+            resize: none;
             z-index: 12;
-            overflow: hidden; /* 保证文字不溢出对话框 */
-            cursor: pointer;
+            overflow: hidden;
+            font-family: inherit;
         }
 
-        /* 鼠标悬停时的提示效果 */
+        /* 交互提示 */
         .name-tag-input:hover, .dialogue-text-input:hover {
-            border: 1px dashed #00e5ff;
+            background-color: rgba(0, 229, 255, 0.1);
+            border-radius: 4px;
         }
 
-        /* ========== 装饰部分 ========== */
+        /* 继续小箭头 */
         .next-icon {
             position: absolute;
             bottom: 20px;
@@ -153,11 +153,11 @@
             z-index: 5;
         }
 
-        /* ========== 控制面板 ========== */
+        /* 控制面板 */
         #controls {
-            margin-top: 20px;
+            margin-top: 30px;
             display: flex;
-            gap: 15px;
+            gap: 20px;
             z-index: 100;
         }
 
@@ -165,18 +165,19 @@
             background-color: #00e5ff;
             color: #1a1a1a;
             border: none;
-            padding: 10px 20px;
+            padding: 12px 25px;
             font-size: 16px;
             font-weight: bold;
-            border-radius: 4px;
+            border-radius: 6px;
             cursor: pointer;
             transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
 
         .btn:hover {
-            background-color: #0077b6;
-            color: #fff;
-            box-shadow: 0 0 10px rgba(0,229,255,0.5);
+            background-color: #00b8d4;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,229,255,0.3);
         }
 
         .btn-secondary {
@@ -185,31 +186,31 @@
             color: #00e5ff;
         }
 
-        #file-input {
-            display: none;
+        .btn-secondary:hover {
+            background-color: rgba(0, 229, 255, 0.1);
+            color: #00e5ff;
         }
 
+        #file-input { display: none; }
     </style>
 </head>
 <body>
 
-    <div style="text-align: center; color: #aaa; margin-bottom: 10px;">
-        提示：点击对话框内的文本可直接修改
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h2 style="color: #00e5ff; margin: 0 0 10px 0;">UI 场景合成器</h2>
+        <span style="color: #aaa; font-size: 14px;">💡 提示：点击对话框内的文字可直接修改内容</span>
     </div>
 
     <div id="editor-canvas">
         
-        < img id="background-image" src="" alt="">
+        <div id="background-layer"></div>
         <div class="upload-hint" id="upload-hint">请先上传一张原图打底</div>
 
         <div class="honkai-dialogue-overlay" id="dialogue-box">
-            
             <input type="text" class="name-tag-input" value="符华/人形" id="name-editable">
-            
             <div class="border-layer">
                 <div class="content-layer">
                     <textarea class="dialogue-text-input" id="text-editable">把你唤醒，只是主人为了让我当着你的面......展示这份‘新生’罢了。</textarea>
-                    
                     <div class="next-icon"></div>
                 </div>
             </div>
@@ -217,95 +218,82 @@
     </div>
 
     <div id="controls">
-        <label for="file-input" class="btn btn-secondary">1. 上传原图</label>
-        <input type="file" id="file-input" accept="image/png, image/jpeg">
-        <button id="save-btn" class="btn">2. 保存为最终图片</button>
+        <label for="file-input" class="btn btn-secondary">📁 1. 上传原图</label>
+        <input type="file" id="file-input" accept="image/png, image/jpeg, image/webp">
+        <button id="save-btn" class="btn">💾 2. 保存合成图片</button>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
     <script>
-        // ========== 1. 图片上传功能 ==========
+        // 核心逻辑 1：图片上传与渲染
         const fileInput = document.getElementById('file-input');
-        const backgroundImage = document.getElementById('background-image');
+        const backgroundLayer = document.getElementById('background-layer');
         const uploadHint = document.getElementById('upload-hint');
+        let isImageUploaded = false; // 记录是否上传了图片
 
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
 
-            // 检查文件类型
-            if (!file.type.startsWith('image/')) {
-                alert('请选择图片文件（PNG, JPG 等）！');
-                return;
-            }
-
             const reader = new FileReader();
             reader.onload = (event) => {
-                backgroundImage.src = event.target.result;
-                backgroundImage.onload = () => {
-                    // 当图片加载成功后
-                    uploadHint.style.display = 'none'; // 隐藏提示文字
-                    
-                    // 核心逻辑：确保背景图和编辑器画布比例匹配
-                    // 为了演示简单，这里假设原图接近 1000x600 的比例覆盖。
-                    // 实际复杂编辑器可以通过调整 #editor-canvas 的宽高来适应图片。
-                }
+                // 修复点2：将图片设置为 DIV 的背景，兼容性极强
+                backgroundLayer.style.backgroundImage = `url('${event.target.result}')`;
+                uploadHint.style.display = 'none';
+                isImageUploaded = true;
             };
             reader.readAsDataURL(file);
         });
 
-        // ========== 2. 自由修改文本功能 (已通过 HTML 的 input/textarea 实现) ==========
-        // 增加一点交互体验：当用户点击台词时，自动将光标移到最后
-        const textEditable = document.getElementById('text-editable');
-        textEditable.addEventListener('focus', function() {
-            this.setSelectionRange(this.value.length, this.value.length);
-        });
-
-        // ========== 3. 保存为最终图片功能 ==========
+        // 核心逻辑 2：保存为高清图片 (采用更安全的 Blob 二进制流下载方案)
         const saveBtn = document.getElementById('save-btn');
         const editorCanvas = document.getElementById('editor-canvas');
 
         saveBtn.addEventListener('click', () => {
-            // 检查是否上传了图片
-            if (!backgroundImage.src || backgroundImage.src.endsWith('#')) {
-                alert('请先上传一张打底图片。');
+            if (!isImageUploaded) {
+                alert('请先点击左侧按钮上传一张打底图片哦！');
                 return;
             }
 
-            saveBtn.textContent = "正在合成..."; // 给用户反馈
+            saveBtn.textContent = "正在合成...";
+            saveBtn.disabled = true;
 
-            // 使用 html2canvas 捕捉 #editor-canvas 区域
-            // 注意：因为背景图是本地文件通过 DataURL 上传的，所以不需要考虑跨域问题。
             html2canvas(editorCanvas, {
-                useCORS: true, // 如果加载了外部 CDN 图片资源需要这个
-                scale: 2 // 使用 2 倍比例截图，获得更高的清晰度
+                scale: 2, // 2倍超清分辨率
+                backgroundColor: "#1a1a1a",
+                useCORS: true
             }).then(canvas => {
-                // 将 canvas 转换成 base64 图片数据
-                const imageData = canvas.toDataURL("image/png");
-
-                // 创建一个临时的超链接用于下载
-                const link = document.createElement("a");
-                link.href = imageData;
-                link.download = `Honkai_Dialogue_${new Date().getTime()}.png`; // 定义文件名
-                
-                // 触发下载
-                document.body.appendChild(link);
-                link.click();
-                
-                // 下载完成后移除
-                document.body.removeChild(link);
-
-                saveBtn.textContent = "2. 保存为最终图片"; // 恢复按钮文字
-                alert('图片已成功合成并下载。');
+                // 修复点3：将画布转换为 Blob 对象，解决大图保存失败的问题
+                canvas.toBlob(function(blob) {
+                    if (blob === null) {
+                        alert("图片生成失败，请换一张图片或换个浏览器试试。");
+                        return;
+                    }
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `Honkai_Dialogue_${Date.now()}.png`;
+                    
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // 释放内存
+                    URL.revokeObjectURL(url);
+                    
+                    saveBtn.textContent = "💾 2. 保存合成图片";
+                    saveBtn.disabled = false;
+                }, "image/png");
             }).catch(err => {
-                console.error("图片合成失败:", err);
-                alert('图片合成失败。');
-                saveBtn.textContent = "2. 保存为最终图片";
+                console.error(err);
+                alert('发生意外错误，保存失败。');
+                saveBtn.textContent = "💾 2. 保存合成图片";
+                saveBtn.disabled = false;
             });
         });
-
     </script>
 
 </body>
 </html>
+
